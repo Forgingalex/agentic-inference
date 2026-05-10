@@ -1,73 +1,73 @@
-from models.base_llm import BaseLLM
+import re
+import logging
+from typing import Tuple, Optional
+from models.ollama_llm import OllamaLLM
 
+# logging setup
+logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
+logger = logging.getLogger(__name__)
 
 class ReflexiveAgent:
-    """Agent that reflects on its output and retries if uncertain."""
+    """
+    An advanced Agentic Inference implementation.
+    Uses a 'Critique-then-Correct' loop to improve reasoning accuracy.
+    """
     
-    def __init__(self, model_name="gpt2", max_attempts=3):
-        """Initialize the agent with a language model.
-        
-        Args:
-            model_name: HuggingFace model identifier (default: "gpt2")
-            max_attempts: Maximum number of attempts (default: 3)
-        """
-        self.model = BaseLLM(model_name)
+    def __init__(self, model_name: str = "qwen2.5-coder:1.5b", max_attempts: int = 3):
+        self.model = OllamaLLM(model_name)
         self.max_attempts = max_attempts
-    
-    def _is_uncertain(self, question, answer):
-        """Simple heuristic to check if the answer seems uncertain.
-        
-        Args:
-            question: Original question
-            answer: Generated answer
-            
-        Returns:
-            True if the answer seems uncertain, False otherwise
+
+    def _reflect(self, question: str, answer: str) -> Tuple[bool, str]:
         """
-        uncertainty_keywords = ["i don't know", "i'm not sure", "maybe", "perhaps", 
-                               "uncertain", "unclear", "not certain"]
-        answer_lower = answer.lower()
-        
-        # Check for uncertainty keywords
-        if any(keyword in answer_lower for keyword in uncertainty_keywords):
-            return True
-        
-        # Check if answer is very short (likely incomplete)
-        if len(answer.strip()) < 20:
-            return True
-        
-        # Check if answer just repeats the question
-        if question.lower().strip() in answer_lower[:len(question) + 50]:
-            return True
-        
-        return False
-    
-    def answer(self, question):
-        """Answer a question with reflection and retries if uncertain.
-        
-        Args:
-            question: Input question string
-            
-        Returns:
-            Tuple of (final answer string, number of inference steps)
+        The Agent performs self-critique. 
+        It analyzes its previous answer for logical fallacies or calculation errors.
         """
-        current_question = question
-        answer = None
+        reflection_prompt = (
+            f"Question: {question}\n"
+            f"Draft Answer: {answer}\n\n"
+            "Analyze the Draft Answer above. Is the math correct? Does it follow all instructions? "
+            "If it is correct, respond with 'STATUS: CORRECT'. "
+            "If there is an error, respond with 'STATUS: ERROR' followed by a brief explanation of the mistake."
+        )
+        
+        reflection_output = self.model.generate(reflection_prompt)
+        
+        if "STATUS: CORRECT" in reflection_output.upper():
+            return True, ""
+        else:
+            # extract the critique
+            critique = reflection_output.replace("STATUS: ERROR", "").strip()
+            return False, critique
+
+    def answer(self, question: str) -> Tuple[str, int]:
+        """
+        Iterative reasoning loop with self-correction.
+        """
+        current_attempt_input = f"Solve this math problem. Provide a step-by-step explanation: {question}"
         num_steps = 0
         
         for attempt in range(self.max_attempts):
-            # Generate answer
-            answer = self.model.generate(current_question)
             num_steps += 1
+            logger.info(f"Attempt {attempt + 1} for question...")
             
-            # Check if answer seems certain
-            if not self._is_uncertain(question, answer):
-                return answer, num_steps
+            # generate attempt
+            draft_answer = self.model.generate(current_attempt_input)
             
-            # If uncertain and not last attempt, prepare for retry
-            if attempt < self.max_attempts - 1:
-                current_question = f"{question}\n\nPrevious attempt: {answer}\n\nPlease reconsider and provide a more confident answer."
-        
-        # Return final answer even if uncertain
-        return answer, num_steps
-
+            # self-reflection Step
+            is_correct, critique = self._reflect(question, draft_answer)
+            
+            if is_correct:
+                logger.info("Agent satisfied with answer. Returning.")
+                return draft_answer, num_steps
+            
+            # preparation for retry (if failed reflection)
+            logger.warning(f"Reflection found error: {critique}")
+            current_attempt_input = (
+                f"Question: {question}\n"
+                f"Previous Attempt: {draft_answer}\n"
+                f"Critique: {critique}\n\n"
+                "Based on the critique, please re-solve the problem carefully. "
+                "Ensure the final calculation is correct."
+            )
+            
+        return draft_answer, num_steps

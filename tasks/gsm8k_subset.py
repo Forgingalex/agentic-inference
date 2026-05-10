@@ -1,74 +1,62 @@
-"""Small subset of reasoning problems for fast experimentation."""
-
+"""
+Dataset: GSM8K-Lite (Curated subset)
+Focus: Multi-step arithmetic and logical reasoning.
+"""
 
 class GSM8KSubset:
-    """Tiny subset of GSM8K-style math problems."""
+    """
+    A curated collection of Grade School Math word problems 
+    designed to test multi-step reasoning capabilities.
+    """
     
     def __init__(self):
-        """Initialize with a small set of problems."""
+        # prevent shell expansion issues and 
+        # ensure the parser focuses on the numeric values.
         self.problems = [
             {
-                "question": "Janet has 3 apples. She buys 5 more apples. How many apples does she have now?",
-                "answer": "8"
+                "question": "A clothing store is offering a 20% discount on all items. If a jacket costs 120, and there is a 5% sales tax applied after the discount, what is the final price?",
+                "answer": "100.8",
+                "difficulty": "medium"
             },
             {
-                "question": "A store has 12 books. They sell 4 books. How many books are left?",
-                "answer": "8"
+                "question": "A water tank is 2/5 full. After adding 60 liters of water, it becomes 3/4 full. What is the total capacity of the tank in liters?",
+                "answer": "171.43", 
+                "difficulty": "hard"
             },
             {
-                "question": "Tom has 15 marbles. He gives away 6 marbles to his friend. How many marbles does Tom have left?",
-                "answer": "9"
+                "question": "James buys 3 packs of cards for 15 each. He then sells two-thirds of the cards for a total of 40. If he sells the remaining cards for 5 each, what is his total profit?",
+                "answer": "70", 
+                "difficulty": "medium"
             },
             {
-                "question": "Sarah has 20 stickers. She uses 7 stickers. How many stickers does she have remaining?",
-                "answer": "13"
+                "question": "A bakery makes 60 cookies. They sell 1/2 of them in the morning and 1/3 of the remaining cookies in the afternoon. How many cookies are left?",
+                "answer": "20",
+                "difficulty": "medium"
             },
             {
-                "question": "A box contains 18 cookies. If 9 cookies are eaten, how many cookies remain?",
-                "answer": "9"
+                "question": "A car travels at 60 mph for 2 hours and then at 45 mph for 3 hours. What is the average speed of the car for the entire journey in mph?",
+                "answer": "51",
+                "difficulty": "hard"
             },
             {
-                "question": "Mike has 25 toy cars. He buys 10 more toy cars. How many toy cars does Mike have in total?",
-                "answer": "35"
+                "question": "If 5 machines can produce 5 widgets in 5 minutes, how many minutes does it take 100 machines to produce 100 widgets?",
+                "answer": "5",
+                "difficulty": "medium"
             },
             {
-                "question": "There are 30 students in a class. 12 students are absent. How many students are present?",
-                "answer": "18"
+                "question": "A farmer has chickens and rabbits. There are 35 heads and 94 feet in total. How many chickens does the farmer have?",
+                "answer": "23",
+                "difficulty": "hard"
             },
             {
-                "question": "A bakery makes 24 muffins. They sell 15 muffins. How many muffins are left?",
-                "answer": "9"
-            },
-            {
-                "question": "Lisa has 14 pencils. She loses 5 pencils. How many pencils does Lisa have now?",
-                "answer": "9"
-            },
-            {
-                "question": "A farmer has 22 chickens. He sells 8 chickens. How many chickens does the farmer have left?",
-                "answer": "14"
+                "question": "A book has 300 pages. If Sarah reads 20 pages a day, but every 5th day she reads 40 pages, how many days will it take her to finish the book?",
+                "answer": "13",
+                "difficulty": "hard"
             }
         ]
     
     def __len__(self):
-        """Return the number of problems."""
         return len(self.problems)
     
-    def __getitem__(self, idx):
-        """Get a problem by index.
-        
-        Args:
-            idx: Index of the problem
-            
-        Returns:
-            Dictionary with 'question' and 'answer' keys
-        """
-        return self.problems[idx]
-    
     def get_all(self):
-        """Get all problems.
-        
-        Returns:
-            List of problem dictionaries
-        """
         return self.problems
-

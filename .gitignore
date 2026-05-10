@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# data and results
+benchmarks/results.json
+plots/*.png
+
+# macOS
+.DS_Store

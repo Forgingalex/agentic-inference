@@ -1,26 +1,21 @@
-from models.base_llm import BaseLLM
-
+from models.ollama_llm import OllamaLLM
 
 class BasicAgent:
-    """Baseline agent that queries the model once and returns the answer."""
+    """Baseline agent that queries the Ollama model once."""
     
-    def __init__(self, model_name="gpt2"):
-        """Initialize the agent with a language model.
+    def __init__(self, model_name="qwen2.5-coder:1.5b"):
+        """Initialize the agent with an Ollama model.
         
         Args:
-            model_name: HuggingFace model identifier (default: "gpt2")
+            model_name: Name of the model in Ollama (default: qwen2.5-coder:1.5b)
         """
-        self.model = BaseLLM(model_name)
+        self.model = OllamaLLM(model_name)
     
     def answer(self, question):
         """Answer a question by querying the model once.
         
-        Args:
-            question: Input question string
-            
         Returns:
             Tuple of (answer string, number of inference steps)
         """
         answer = self.model.generate(question)
         return answer, 1
-
