@@ -6,7 +6,6 @@ venv/
 
 # data and results
 benchmarks/results.json
-plots/*.png
 
 # macOS
 .DS_Store
